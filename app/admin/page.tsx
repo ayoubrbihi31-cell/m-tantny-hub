@@ -30,17 +30,35 @@ async function update(f: FormData) {
   await (await admin()).from("store_orders").update({ status: String(f.get("status")), supplier_confirmed: f.get("ok") === "on" }).eq("id", Number(f.get("id")));
   revalidatePath("/admin");
 }
+async function edit(f: FormData) {
+  "use server";
+  const db = await admin();
+  const id = Number(f.get("id"));
+  const image = String(f.get("image_url") ?? "").trim();
+  await db.from("store_products").update({ name: String(f.get("name")), price: Number(f.get("price")), ...(image && { image_url: image }) }).eq("id", id);
+  if (f.get("commission")) await db.from("product_private").upsert({ product_id: id, commission: Number(f.get("commission")) });
+  revalidatePath("/admin");
+}
 const STATUS = { new: "جديد", confirmed: "مؤكد", delivered: "تم التوصيل", cancelled: "ملغى" };
 
 export default async function Admin() {
   const db = await admin();
   const { data: orders } = await db.from("store_orders").select("*").order("created_at", { ascending: false });
   const { data: products } = await db.from("store_products").select("id,name,price").order("id");
+  const { data: suppliers } = await db.from("suppliers").select("*").order("name");
+  const delivered = (orders ?? []).filter((o) => o.status === "delivered");
+  const customers = [...new Map((orders ?? []).map((o) => [o.phone, o])).values()];
   const sum = (ok: boolean) => (orders ?? []).filter((o) => o.status !== "cancelled" && (o.status === "delivered" && o.supplier_confirmed) === ok).reduce((t, o) => t + Number(o.commission), 0);
   return (
     <div className="wrap">
       <h1 className="text-2xl font-black">لوحة الإدارة</h1>
       <p className="my-2">عمولة متوقعة: {sum(false)} درهم | عمولة مستحقة: {sum(true)} درهم</p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="card">الطلبات<b className="block">{orders?.length ?? 0}</b></div>
+        <div className="card">تم توصيلها<b className="block">{delivered.length}</b></div>
+        <div className="card">المبيعات الموصلة<b className="block">{delivered.reduce((t, o) => t + Number(o.total), 0)} درهم</b></div>
+        <div className="card">الزبائن<b className="block">{customers.length}</b></div>
+      </div>
       <h2 className="mt-4 font-bold">الطلبات</h2>
       {orders?.map((o) => (
         <form action={update} key={o.id} className="card mt-2">
@@ -64,9 +82,24 @@ export default async function Admin() {
         <textarea name="description" placeholder="الوصف والمواصفات" className="field" />
         <button className="btn">إضافة</button>
       </form>
+      <h2 className="mt-6 font-bold">تعديل المنتجات</h2>
       {products?.map((p) => (
-        <form action={remove} key={p.id} className="mt-2 flex justify-between"><input type="hidden" name="id" value={p.id} /><span>{p.name}: {p.price} درهم</span><button className="chip">حذف</button></form>
+        <div key={p.id} className="card mt-2">
+          <form action={edit} className="grid gap-2">
+            <input type="hidden" name="id" value={p.id} />
+            <input name="name" defaultValue={p.name} required className="field" />
+            <input name="price" type="number" min="0" defaultValue={p.price} required className="field" />
+            <input name="commission" type="number" min="0" placeholder="عمولة جديدة (اختياري)" className="field" />
+            <input name="image_url" type="url" placeholder="رابط صورة جديد (اختياري)" className="field" />
+            <button className="btn">حفظ</button>
+          </form>
+          <form action={remove}><input type="hidden" name="id" value={p.id} /><button className="chip mt-2">حذف</button></form>
+        </div>
       ))}
+      <h2 className="mt-6 font-bold">الموردون</h2>
+      {suppliers?.map((x) => <p key={x.id}>{x.name}</p>)}
+      <h2 className="mt-6 font-bold">الزبائن</h2>
+      {customers.map((o) => <p key={o.phone}>{o.full_name} | <a href={`tel:${o.phone}`}>{o.phone}</a> | {o.city}</p>)}
     </div>
   );
 }

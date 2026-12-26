@@ -26,3 +26,14 @@ body {
 .card { border: 1px solid #2b4d17; background: #0e150e; border-radius: 12px; padding: 0.7rem; display: block; }
 main input, main select, main textarea { color: #111; background: #fff; }
 .bg-white { color: #111; }
+.green { color: #6cf000; }
+.hero { border: 1px solid #2b4d17; border-radius: 12px; overflow: hidden; background: linear-gradient(115deg, #1d5200, #000 55%); }
+.hero img { width: 100%; }
+.strip { display: flex; gap: 1rem; overflow-x: auto; white-space: nowrap; font-size: 0.8rem; font-weight: 700; padding: 0.6rem 0; }
+.title { background: #6cf000; color: #000; width: fit-content; border-radius: 14px 4px; padding: 0.1rem 1rem; font-weight: 800; margin: 1rem 0 0.6rem; }
+.cat { border: 1px solid #3a6b1c; border-radius: 10px; overflow: hidden; text-align: center; font-size: 0.7rem; background: #0e150e; }
+.cat img, .toy { width: 100%; height: 58px; object-fit: contain; background: #d5d9d5; display: block; }
+.toy { font-size: 2.2rem; }
+.cat b { display: block; padding: 0.3rem; }
+.banner { border: 1px solid #6cf000; border-radius: 10px; padding: 0.8rem; color: #6cf000; font-weight: 900; background: linear-gradient(100deg, #000, #163d00); }
+.banner small { display: block; color: #fff; }
