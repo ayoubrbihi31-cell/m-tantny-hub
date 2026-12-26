@@ -1,27 +1,18 @@
 import type { Metadata } from "next";
-import { Cairo } from "next/font/google";
+import Link from "next/link";
 import "./globals.css";
-import Header from "@/components/header";
-import Footer from "@/components/footer";
+import { PHONE, EMAIL } from "@/lib/store";
 
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  display: "swap",
-  variable: "--font-cairo",
-});
-
-export const metadata: Metadata = {
-  title: "M-Tantny Hub",
-  description: "منصة عربية للأدوات الرقمية والذكاء الاصطناعي وصناعة المحتوى.",
-};
+export const metadata: Metadata = { title: "M-TANTNY", description: "دراجات وسكوترات وسيارات وألعاب أطفال في المغرب." };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={cairo.variable}>
+    <html lang="ar" dir="rtl">
       <body className="min-h-screen antialiased">
-        <Header />
+        <header className="wrap"><Link href="/" dir="ltr" className="text-2xl font-black italic">M-TAN<span className="text-[#6cf000]">TNY</span></Link></header>
         <main>{children}</main>
-        <Footer />
+        <footer className="wrap pb-20 text-sm"><a href={`tel:+${PHONE}`} dir="ltr">+{PHONE}</a> | <a href={`mailto:${EMAIL}`}>{EMAIL}</a></footer>
+        <a href={`https://wa.me/${PHONE}`} className="btn fixed bottom-3 left-3">واتساب</a>
       </body>
     </html>
   );

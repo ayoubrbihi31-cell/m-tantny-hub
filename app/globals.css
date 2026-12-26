@@ -11,11 +11,18 @@
 
 html { scroll-behavior: smooth; }
 body {
-  background: #f8fafc;
-  color: #0f172a;
-  font-family: var(--font-cairo), Tahoma, "Segoe UI", Arial, sans-serif;
+  background: #050805;
+  color: #fff;
+  font-family: Tahoma, "Segoe UI", Arial, sans-serif;
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+.wrap { max-width: 64rem; margin: auto; padding: 0.75rem; }
+.btn { background: #6cf000; color: #000; border-radius: 99px; padding: 0.5rem 1.2rem; font-weight: 800; text-align: center; }
+.chip { border: 1px solid #6cf000; border-radius: 99px; padding: 0.3rem 0.8rem; }
+.field { background: #fff; color: #111; border-radius: 8px; padding: 0.6rem; width: 100%; }
+.card { border: 1px solid #2b4d17; background: #0e150e; border-radius: 12px; padding: 0.7rem; display: block; }
+main input, main select, main textarea { color: #111; background: #fff; }
+.bg-white { color: #111; }
