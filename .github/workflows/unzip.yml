@@ -10,9 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip and move files
         run: |
-          unzip -q mtantny-hub.zip
+          unzip -q mtantny-hub*.zip
           cp -a mtantny-hub/. .
-          rm -rf mtantny-hub mtantny-hub.zip
+          rm -rf mtantny-hub mtantny-hub*.zip
       - name: Commit
         run: |
           git config user.name "github-actions"
