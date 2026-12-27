@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-export type P = { id: number; name: string; price: number; old_price?: number; image_url?: string; category: string };
+export type P = { id: number; name: string; price: number; old_price?: number; image_url?: string; category: string; stars?: number; reviews?: number };
 
 const read = (k: string): any[] => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
 const write = (k: string, v: any[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} window.dispatchEvent(new Event("shop")); };
@@ -23,6 +23,7 @@ export function Card({ p }: { p: P }) {
       {off > 0 && <i className="off">-{off}%</i>}
       <button className="heart" aria-label="المفضلة" onClick={() => write("fav", fav ? read("fav").filter((i) => i !== p.id) : [...read("fav"), p.id])}>{fav ? "💚" : "🤍"}</button>
       <Link href={`/product/${p.id}`}>{p.image_url && <img src={p.image_url} alt={p.name} className="h-32 w-full rounded-lg bg-white object-contain" />}<b className="block text-sm">{p.name}</b></Link>
+      {!!p.reviews && <div className="stars">{"★".repeat(Math.round(p.stars!))}{"☆".repeat(5 - Math.round(p.stars!))} <small>({p.reviews})</small></div>}
       <div>{off > 0 && <s className="mx-1 text-xs opacity-60">{p.old_price} DH</s>}<b className="green">{p.price} DH</b></div>
       <Buy p={p} />
       <Link href={`/product/${p.id}`} className="text-xs underline">عرض التفاصيل</Link>

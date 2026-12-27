@@ -39,3 +39,9 @@ export async function saveOrder(f: FormData) {
   const { error } = await (await admin()).from("store_orders").update({ status: text(f, "status"), supplier_confirmed: f.get("ok") === "on" }).eq("id", Number(f.get("id")));
   done("orders", !error);
 }
+export async function saveReview(f: FormData) {
+  const db = await admin();
+  const id = Number(f.get("id"));
+  const res = f.get("do") === "delete" ? await db.from("reviews").delete().eq("id", id) : await db.from("reviews").update({ approved: f.get("do") === "show", reply: text(f, "reply") || null }).eq("id", id);
+  done("reviews", !res.error);
+}

@@ -1,12 +1,13 @@
 import Link from "next/link";
+import { RememberOwner } from "@/components/admin-link";
 import { signOut } from "@/app/actions";
 import { CATS } from "@/lib/store";
 import { ImageInput } from "@/components/image-input";
 import { Submit } from "@/components/submit";
-import { admin, saveProduct, removeProduct, saveOrder } from "./actions";
+import { admin, saveProduct, removeProduct, saveOrder, saveReview } from "./actions";
 
 const STATUS = { new: "جديد", confirmed: "مؤكد", delivered: "تم التوصيل", cancelled: "ملغى" };
-const TABS = { home: "📊 الإحصائيات", orders: "📦 الطلبات", products: "🛍️ المنتجات", add: "➕ إضافة", customers: "👥 الزبائن", suppliers: "🚚 الموردون", messages: "✉️ الرسائل" };
+const TABS = { home: "📊 الإحصائيات", orders: "📦 الطلبات", products: "🛍️ المنتجات", add: "➕ إضافة", customers: "👥 الزبائن", suppliers: "🚚 الموردون", messages: "✉️ الرسائل", reviews: "⭐ التقييمات" };
 
 function Fields({ p }: { p?: any }) {
   return (
@@ -37,7 +38,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const customers = [...new Map(orders.map((o) => [o.phone, o])).values()];
   const rows = async (table: string) => (await db.from(table).select("*").order("id", { ascending: false })).data ?? [];
   return (
-    <div className="wrap pb-10">
+    <div className="wrap admin pb-10">
+      <RememberOwner />
       <header className="flex items-center justify-between"><h1 className="text-xl font-black">لوحة إدارة M-TANTNY</h1><span className="flex gap-1"><Link href="/" className="chip text-sm">شوف المتجر</Link><form action={signOut}><button className="chip text-sm">خروج</button></form></span></header>
       <nav className="strip">{Object.entries(TABS).map(([k, v]) => <Link key={k} href={`/admin?tab=${k}`} className={tab === k ? "btn" : "chip"}>{v}</Link>)}</nav>
       {m && <p className="card mb-2 font-bold">{m === "ok" ? "✅ تم الحفظ بنجاح" : "❌ وقع خطأ، ما تحفظش كلشي. تأكد وعاود."}</p>}
@@ -69,6 +71,14 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <form action={saveProduct} className="mt-2 grid gap-2"><input type="hidden" name="id" value={p.id} /><Fields p={p} /><Submit>حفظ التعديل</Submit></form>
           <form action={removeProduct} className="mt-2"><input type="hidden" name="id" value={p.id} /><Submit className="chip" ask="واش متأكد بغيتي تمسح المنتج؟">🗑️ حذف</Submit></form>
         </details>
+      ))}
+      {tab === "reviews" && (await rows("reviews")).map((x) => (
+        <form action={saveReview} key={`${x.id}-${x.approved}`} className="card mt-2 grid gap-1">
+          <input type="hidden" name="id" value={x.id} />
+          <b>{"★".repeat(x.rating)} {x.name} {x.approved ? "(ظاهر)" : "(كيتسنى)"}</b><p>{x.body}</p>
+          <input name="reply" defaultValue={x.reply ?? ""} placeholder="رد المتجر (اختياري)" className="field" />
+          <button name="do" value="show" className="btn">نشر</button><button name="do" value="hide" className="chip">إخفاء</button><button name="do" value="delete" className="chip">حذف</button>
+        </form>
       ))}
       {tab === "customers" && customers.map((o) => <p key={o.phone} className="card mt-2">{o.full_name} | <a href={`tel:${o.phone}`}>{o.phone}</a> | {o.city}</p>)}
       {tab === "suppliers" && (await rows("suppliers")).map((x) => <p key={x.id} className="card mt-2">{x.name}</p>)}

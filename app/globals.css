@@ -49,3 +49,26 @@ main input, main select, main textarea { color: #111; background: #fff; }
 .heart { position: absolute; top: 6px; left: 8px; z-index: 2; }
 .arrow { position: absolute; top: 40%; width: 2rem; height: 2rem; border-radius: 99px; background: #000b; border: 1px solid #6cf000; font-size: 1.3rem; line-height: 1; }
 main select { color: #111; }
+
+/* المظهر الفاتح */
+body { background: #f3f4f6; color: #111; }
+.topbar { background: #0b0f0b; color: #fff; }
+main .card, main .cat { background: #fff; border-color: #e5e7eb; box-shadow: 0 1px 4px #0000000f; }
+main .chip { border-color: #2f8f00; background: #fff; color: #14532d; }
+main .green { color: #2f8f00; }
+main input, main select, main textarea { border: 1px solid #d1d5db; }
+.hero, .banner { color: #fff; }
+.hero .green, .banner { color: #6cf000; }
+main .hero .chip { background: transparent; color: #fff; }
+.bottombar { color: #fff; }
+.stars { color: #f59e0b; }
+progress { height: 0.5rem; accent-color: #f59e0b; }
+@media (min-width: 800px) {
+  .wrap { max-width: 72rem; }
+  .admin { display: grid; grid-template-columns: 13rem 1fr; gap: 0 1rem; align-content: start; }
+  .admin > header { grid-column: 1 / -1; }
+  .admin > nav { grid-column: 1; grid-row: 2 / span 50; flex-direction: column; background: #0b0f0b; border-radius: 12px; padding: 0.6rem; align-self: start; }
+  .admin > nav a { color: #fff; background: transparent; border: 0; }
+  .admin > nav a.btn { background: #6cf000; color: #000; }
+  .admin > :not(header):not(nav) { grid-column: 2; }
+}

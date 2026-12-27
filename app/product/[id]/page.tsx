@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PHONE } from "@/lib/store";
+import { Reviews } from "@/components/reviews";
 import { Buy } from "@/components/shop";
 
-export default async function Product({ params }: { params: Promise<{ id: string }> }) {
+export default async function Product({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ r?: string }> }) {
   const { id } = await params;
+  const { r } = await searchParams;
   const { data: p } = await (await createClient()).from("store_products").select("*").eq("id", Number(id)).single();
   if (!p) notFound();
   return (
@@ -17,6 +19,7 @@ export default async function Product({ params }: { params: Promise<{ id: string
       {p.specs && <><h2 className="title">المواصفات</h2><p className="whitespace-pre-line">{p.specs}</p></>}
       {p.options && <p>الألوان والأحجام: {p.options}</p>}
       <div className="mt-4"><Buy p={p} /></div>
+      <Reviews id={p.id} result={r} />
     </div>
   );
 }
