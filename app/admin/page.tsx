@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { signOut } from "@/app/actions";
 import { CATS } from "@/lib/store";
+import { ImageInput } from "@/components/image-input";
 import { Submit } from "@/components/submit";
 import { admin, saveProduct, removeProduct, saveOrder } from "./actions";
 
@@ -15,7 +17,7 @@ function Fields({ p }: { p?: any }) {
       <label>الثمن قبل التخفيض (اختياري)<input name="old_price" type="number" min="0" defaultValue={p?.old_price ?? ""} className="field" /></label>
       <label>عمولتك<input name="commission" type="number" min="0" required={!p} placeholder={p ? "خليها خاوية إلا ما تبدلات" : ""} className="field" /></label>
       <input name="supplier" placeholder="المورد (اختياري)" className="field" />
-      <label>صورة من الهاتف (أقل من 4MB)<input name="file" type="file" accept="image/jpeg,image/png,image/webp" className="field" /></label>
+      <label>صورة من الهاتف<ImageInput /></label>
       <input name="image_url" type="url" placeholder="أو رابط صورة" className="field" />
       <input name="options" placeholder="الألوان والأحجام" defaultValue={p?.options ?? ""} className="field" />
       <textarea name="description" placeholder="الوصف" defaultValue={p?.description ?? ""} className="field" />
@@ -36,7 +38,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const rows = async (table: string) => (await db.from(table).select("*").order("id", { ascending: false })).data ?? [];
   return (
     <div className="wrap pb-10">
-      <header className="flex items-center justify-between"><h1 className="text-xl font-black">لوحة إدارة M-TANTNY</h1><Link href="/" className="chip text-sm">شوف المتجر</Link></header>
+      <header className="flex items-center justify-between"><h1 className="text-xl font-black">لوحة إدارة M-TANTNY</h1><span className="flex gap-1"><Link href="/" className="chip text-sm">شوف المتجر</Link><form action={signOut}><button className="chip text-sm">خروج</button></form></span></header>
       <nav className="strip">{Object.entries(TABS).map(([k, v]) => <Link key={k} href={`/admin?tab=${k}`} className={tab === k ? "btn" : "chip"}>{v}</Link>)}</nav>
       {m && <p className="card mb-2 font-bold">{m === "ok" ? "✅ تم الحفظ بنجاح" : "❌ وقع خطأ، ما تحفظش كلشي. تأكد وعاود."}</p>}
       {tab === "home" && (

@@ -34,7 +34,7 @@ export function Slider() {
   useEffect(() => { const t = setTimeout(() => set((i + 1) % 3), 5000); return () => clearTimeout(t); }, [i]);
   return (
     <div className="hero relative">
-      <Link href="/products"><img src={`/s${i + 1}.jpg`} alt="M-TANTNY، تسوق الآن" className="aspect-[3/1] w-full object-cover" /></Link>
+      <Link href="/products"><img src={`/s${i + 1}.jpg`} alt="M-TANTNY، تسوق الآن" className="aspect-[4/1] w-full object-contain" /></Link>
       <button className="arrow right-1" aria-label="السابق" onClick={() => set((i + 2) % 3)}>›</button>
       <button className="arrow left-1" aria-label="التالي" onClick={() => set((i + 1) % 3)}>‹</button>
       <div className="flex justify-center gap-2 py-1">{[0, 1, 2].map((n) => <button key={n} aria-label={`صورة ${n + 1}`} onClick={() => set(n)} className={`h-2 w-2 rounded-full ${n === i ? "bg-[#6cf000]" : "bg-white/40"}`} />)}</div>
