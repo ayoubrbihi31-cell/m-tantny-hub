@@ -2,9 +2,11 @@ import { getSettings } from "@/lib/settings";
 import Link from "next/link";
 import { getProducts } from "@/lib/products";
 import { CATS } from "@/lib/store";
+import { HomeSections } from "@/components/home-sections";
 import { Card, Slider } from "@/components/shop";
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
+  const { s } = await searchParams;
   const set = await getSettings();
   const data = (await getProducts()).slice(0, 8);
   return (
@@ -24,6 +26,7 @@ export default async function Home() {
       <h2 className="title">⭐ أحدث المنتجات</h2>
       <div className="grid2">{data.map((p) => <Card key={p.id} p={p} />)}</div>
       <Link href="/products" className="chip mt-3 inline-block">عرض الكل ←</Link>
+      <HomeSections sent={s} />
     </div>
   );
 }
