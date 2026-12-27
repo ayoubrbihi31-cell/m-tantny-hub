@@ -1,0 +1,41 @@
+"use server";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export async function admin() {
+  const db = await createClient();
+  if (!(await db.rpc("is_store_admin")).data) redirect("/login?next=/admin");
+  return db;
+}
+const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const done = (tab: string, ok: boolean): never => redirect(`/admin?tab=${tab}&m=${ok ? "ok" : "error"}&t=${Date.now()}`);
+
+export async function saveProduct(f: FormData) {
+  const db = await admin();
+  const id = Number(f.get("id")) || 0;
+  let image = text(f, "image_url");
+  const file = f.get("file") as File | null;
+  if (file && file.size) {
+    const path = `${crypto.randomUUID()}.${file.type.split("/")[1] || "jpg"}`;
+    const up = await db.storage.from("products").upload(path, file, { contentType: file.type });
+    if (up.error) done("products", false);
+    image = db.storage.from("products").getPublicUrl(path).data.publicUrl;
+  }
+  const row = { name: text(f, "name"), category: text(f, "category"), price: Number(f.get("price")), old_price: Number(f.get("old_price")) || null,
+    description: text(f, "description"), specs: text(f, "specs"), options: text(f, "options"), ...(image && { image_url: image }) };
+  const res = id ? await db.from("store_products").update(row).eq("id", id).select("id").single() : await db.from("store_products").insert(row).select("id").single();
+  if (res.error) done("products", false);
+  const extra: { product_id: number; commission?: number; supplier_id?: number } = { product_id: res.data!.id };
+  if (text(f, "commission")) extra.commission = Number(f.get("commission"));
+  if (text(f, "supplier")) extra.supplier_id = (await db.from("suppliers").upsert({ name: text(f, "supplier") }, { onConflict: "name" }).select("id").single()).data?.id;
+  const side = await db.from("product_private").upsert(extra);
+  done("products", !side.error);
+}
+export async function removeProduct(f: FormData) {
+  const { error } = await (await admin()).from("store_products").delete().eq("id", Number(f.get("id")));
+  done("products", !error);
+}
+export async function saveOrder(f: FormData) {
+  const { error } = await (await admin()).from("store_orders").update({ status: text(f, "status"), supplier_confirmed: f.get("ok") === "on" }).eq("id", Number(f.get("id")));
+  done("orders", !error);
+}

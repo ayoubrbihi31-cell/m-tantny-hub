@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { StoreOnly } from "@/components/chrome";
 import { Count } from "@/components/shop";
 import { PHONE, EMAIL } from "@/lib/store";
 
@@ -10,7 +11,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ar" dir="rtl">
       <body className="min-h-screen antialiased">
-        <header className="topbar">
+        <StoreOnly><header className="topbar">
           <div className="wrap">
             <div className="flex justify-between text-xs font-bold"><Link href="/login">👤 حسابي</Link><Link href="/favorites">🤍 المفضلة <Count k="fav" /></Link><Link href="/cart">🛒 السلة <Count k="cart" /></Link><Link href="/contact">🎧 المساعدة</Link></div>
             <div className="mt-2 flex items-center gap-3">
@@ -19,13 +20,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <nav className="strip pb-0"><Link href="/">🏠 الرئيسية</Link><Link href="/products">المنتجات</Link><Link href="/offers">🔥 العروض</Link><Link href="/about">من نحن</Link><Link href="/contact">اتصل بنا</Link></nav>
           </div>
-        </header>
+        </header></StoreOnly>
         <main>{children}</main>
-        <footer id="about" className="wrap pb-20 text-sm"><p id="contact">M-TANTNY متجر مغربي للدراجات والسكوترات وسيارات وألعاب الأطفال.</p><a href={`tel:+${PHONE}`} dir="ltr">+{PHONE}</a> | <a href={`mailto:${EMAIL}`}>{EMAIL}</a></footer>
+        <StoreOnly><footer id="about" className="wrap pb-20 text-sm"><p id="contact">M-TANTNY متجر مغربي للدراجات والسكوترات وسيارات وألعاب الأطفال.</p><a href={`tel:+${PHONE}`} dir="ltr">+{PHONE}</a> | <a href={`mailto:${EMAIL}`}>{EMAIL}</a></footer>
         <nav className="bottombar">
           <Link href="/">🏠<span>الرئيسية</span></Link><Link href="/products">🛍️<span>المنتجات</span></Link>
           <a href={`https://wa.me/${PHONE}`}>💬<span>واتساب</span></a><Link href="/cart">🛒<span>السلة</span></Link><Link href="/login?next=/admin">👤<span>الإدارة</span></Link>
-        </nav>
+        </nav></StoreOnly>
       </body>
     </html>
   );

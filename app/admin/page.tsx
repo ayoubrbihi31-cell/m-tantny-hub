@@ -1,113 +1,76 @@
-import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
 import { CATS } from "@/lib/store";
+import { Submit } from "@/components/submit";
+import { admin, saveProduct, removeProduct, saveOrder } from "./actions";
 
-async function admin() {
-  const db = await createClient();
-  const { data } = await db.rpc("is_store_admin");
-  if (!data) redirect("/login?next=/admin");
-  return db;
-}
-async function addProduct(f: FormData) {
-  "use server";
-  const db = await admin();
-  const v = (k: string) => String(f.get(k) ?? "").trim();
-  const { data: p, error } = await db.from("store_products").insert({ name: v("name"), category: v("category"), price: Number(v("price")), image_url: v("image_url"), description: v("description"), options: v("options"), specs: v("specs"), old_price: Number(v("old_price")) || null }).select("id").single();
-  if (error) throw error;
-  let supplier_id = null;
-  if (v("supplier")) supplier_id = (await db.from("suppliers").upsert({ name: v("supplier") }, { onConflict: "name" }).select("id").single()).data?.id;
-  await db.from("product_private").insert({ product_id: p.id, commission: Number(v("commission")), supplier_id });
-  revalidatePath("/admin");
-}
-async function remove(f: FormData) {
-  "use server";
-  await (await admin()).from("store_products").delete().eq("id", Number(f.get("id")));
-  revalidatePath("/admin");
-}
-async function update(f: FormData) {
-  "use server";
-  await (await admin()).from("store_orders").update({ status: String(f.get("status")), supplier_confirmed: f.get("ok") === "on" }).eq("id", Number(f.get("id")));
-  revalidatePath("/admin");
-}
-async function edit(f: FormData) {
-  "use server";
-  const db = await admin();
-  const id = Number(f.get("id"));
-  const image = String(f.get("image_url") ?? "").trim();
-  await db.from("store_products").update({ name: String(f.get("name")), price: Number(f.get("price")), ...(image && { image_url: image }), old_price: Number(f.get("old_price")) || null }).eq("id", id);
-  if (f.get("commission")) await db.from("product_private").upsert({ product_id: id, commission: Number(f.get("commission")) });
-  revalidatePath("/admin");
-}
 const STATUS = { new: "جديد", confirmed: "مؤكد", delivered: "تم التوصيل", cancelled: "ملغى" };
+const TABS = { home: "📊 الإحصائيات", orders: "📦 الطلبات", products: "🛍️ المنتجات", add: "➕ إضافة", customers: "👥 الزبائن", suppliers: "🚚 الموردون", messages: "✉️ الرسائل" };
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const q = ((await searchParams).q ?? "").trim();
-  const db = await admin();
-  const { data: orders } = await db.from("store_orders").select("*").order("created_at", { ascending: false });
-  const { data: products } = await db.from("store_products").select("id,name,price,old_price").order("id");
-  const { data: suppliers } = await db.from("suppliers").select("*").order("name");
-  const delivered = (orders ?? []).filter((o) => o.status === "delivered");
-  const customers = [...new Map((orders ?? []).map((o) => [o.phone, o])).values()];
-  const sum = (ok: boolean) => (orders ?? []).filter((o) => o.status !== "cancelled" && (o.status === "delivered" && o.supplier_confirmed) === ok).reduce((t, o) => t + Number(o.commission), 0);
+function Fields({ p }: { p?: any }) {
   return (
-    <div className="wrap">
-      <h1 className="text-2xl font-black">لوحة الإدارة</h1>
-      <p className="my-2">عمولة متوقعة: {sum(false)} درهم | عمولة مستحقة: {sum(true)} درهم</p>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <div className="card">الطلبات<b className="block">{orders?.length ?? 0}</b></div>
-        <div className="card">تم توصيلها<b className="block">{delivered.length}</b></div>
-        <div className="card">المبيعات الموصلة<b className="block">{delivered.reduce((t, o) => t + Number(o.total), 0)} درهم</b></div>
-        <div className="card">الزبائن<b className="block">{customers.length}</b></div>
-      </div>
-      <h2 className="mt-4 font-bold">الطلبات</h2>
-      <form className="my-2 flex gap-2"><input name="q" defaultValue={q} placeholder="ابحث بالاسم أو الهاتف" className="field" /><button className="btn">بحث</button></form>
-      <a className="chip" href="/admin/export">تصدير الطلبات (CSV)</a>
-      {orders?.filter((o) => !q || o.full_name.includes(q) || o.phone.includes(q)).map((o) => (
-        <form action={update} key={o.id} className="card mt-2">
-          <input type="hidden" name="id" value={o.id} />
-          <b>{o.product_name} × {o.quantity}: {o.total} درهم</b>
-          <div>{o.full_name} | <a href={`tel:${o.phone}`}>{o.phone}</a> | {o.city}، {o.address}</div>
-          <select name="status" defaultValue={o.status} className="field">{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-          <label className="block"><input type="checkbox" name="ok" defaultChecked={o.supplier_confirmed} /> المورد أكد العمولة</label>
-          <button className="btn">حفظ</button>
-        </form>
-      ))}
-      <h2 className="mt-6 font-bold">إضافة منتج</h2>
-      <form action={addProduct} className="grid gap-2">
-        <input name="name" placeholder="الاسم" required className="field" />
-        <select name="category" className="field">{Object.entries(CATS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        <input name="price" type="number" min="0" placeholder="السعر" required className="field" />
-        <input name="commission" type="number" min="0" placeholder="عمولتك" required className="field" />
-        <input name="supplier" placeholder="المورد" className="field" />
-        <input name="image_url" type="url" placeholder="رابط الصورة" className="field" />
-        <input name="old_price" type="number" min="0" placeholder="الثمن قبل التخفيض (اختياري)" className="field" />
-        <textarea name="specs" placeholder="المواصفات" className="field" />
-        <input name="options" placeholder="الألوان والأحجام" className="field" />
-        <textarea name="description" placeholder="الوصف والمواصفات" className="field" />
-        <button className="btn">إضافة</button>
-      </form>
-      <h2 className="mt-6 font-bold">تعديل المنتجات</h2>
-      {products?.map((p) => (
-        <div key={p.id} className="card mt-2">
-          <form action={edit} className="grid gap-2">
-            <input type="hidden" name="id" value={p.id} />
-            <input name="name" defaultValue={p.name} required className="field" />
-            <input name="price" type="number" min="0" defaultValue={p.price} required className="field" />
-            <input name="old_price" type="number" min="0" defaultValue={p.old_price ?? ""} placeholder="قبل التخفيض" className="field" />
-            <input name="commission" type="number" min="0" placeholder="عمولة جديدة (اختياري)" className="field" />
-            <input name="image_url" type="url" placeholder="رابط صورة جديد (اختياري)" className="field" />
-            <button className="btn">حفظ</button>
-          </form>
-          <form action={remove}><input type="hidden" name="id" value={p.id} /><button className="chip mt-2">حذف</button></form>
+    <>
+      <input name="name" placeholder="الاسم" defaultValue={p?.name} required className="field" />
+      <select name="category" defaultValue={p?.category} className="field">{Object.entries(CATS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <label>الثمن<input name="price" type="number" min="0" defaultValue={p?.price} required className="field" /></label>
+      <label>الثمن قبل التخفيض (اختياري)<input name="old_price" type="number" min="0" defaultValue={p?.old_price ?? ""} className="field" /></label>
+      <label>عمولتك<input name="commission" type="number" min="0" required={!p} placeholder={p ? "خليها خاوية إلا ما تبدلات" : ""} className="field" /></label>
+      <input name="supplier" placeholder="المورد (اختياري)" className="field" />
+      <label>صورة من الهاتف (أقل من 4MB)<input name="file" type="file" accept="image/jpeg,image/png,image/webp" className="field" /></label>
+      <input name="image_url" type="url" placeholder="أو رابط صورة" className="field" />
+      <input name="options" placeholder="الألوان والأحجام" defaultValue={p?.options ?? ""} className="field" />
+      <textarea name="description" placeholder="الوصف" defaultValue={p?.description ?? ""} className="field" />
+      <textarea name="specs" placeholder="المواصفات" defaultValue={p?.specs ?? ""} className="field" />
+    </>
+  );
+}
+
+export default async function Admin({ searchParams }: { searchParams: Promise<{ tab?: string; m?: string; q?: string; t?: string }> }) {
+  const { tab = "home", m, q = "", t } = await searchParams;
+  const db = await admin();
+  const orders = (await db.from("store_orders").select("*").order("created_at", { ascending: false })).data ?? [];
+  const live = orders.filter((o) => o.status !== "cancelled");
+  const delivered = orders.filter((o) => o.status === "delivered");
+  const earned = (o: any) => o.status === "delivered" && o.supplier_confirmed;
+  const sum = (l: any[], k: string) => l.reduce((a, o) => a + Number(o[k]), 0);
+  const customers = [...new Map(orders.map((o) => [o.phone, o])).values()];
+  const rows = async (table: string) => (await db.from(table).select("*").order("id", { ascending: false })).data ?? [];
+  return (
+    <div className="wrap pb-10">
+      <header className="flex items-center justify-between"><h1 className="text-xl font-black">لوحة إدارة M-TANTNY</h1><Link href="/" className="chip text-sm">شوف المتجر</Link></header>
+      <nav className="strip">{Object.entries(TABS).map(([k, v]) => <Link key={k} href={`/admin?tab=${k}`} className={tab === k ? "btn" : "chip"}>{v}</Link>)}</nav>
+      {m && <p className="card mb-2 font-bold">{m === "ok" ? "✅ تم الحفظ بنجاح" : "❌ وقع خطأ، ما تحفظش كلشي. تأكد وعاود."}</p>}
+      {tab === "home" && (
+        <div className="grid grid-cols-2 gap-2">
+          {[["طلبات جديدة", orders.filter((o) => o.status === "new").length], ["كل الطلبات", orders.length], ["تم توصيلها", delivered.length], ["ملغاة", orders.length - live.length], ["مبيعات موصلة", `${sum(delivered, "total")} DH`], ["عمولة مستحقة", `${sum(orders.filter(earned), "commission")} DH`], ["عمولة متوقعة", `${sum(live.filter((o) => !earned(o)), "commission")} DH`]].map(([a, b]) => <div key={a} className="card">{a}<b className="green block text-xl">{b}</b></div>)}
         </div>
+      )}
+      {tab === "orders" && (
+        <>
+          <form className="flex gap-2"><input type="hidden" name="tab" value="orders" /><input name="q" defaultValue={q} placeholder="الاسم أو الهاتف" className="field" /><button className="btn">بحث</button></form>
+          <a className="chip mt-2 inline-block" href="/admin/export">تصدير CSV</a>
+          {orders.filter((o) => o.full_name.includes(q) || o.phone.includes(q)).map((o) => (
+            <form action={saveOrder} key={`${o.id}-${o.status}-${o.supplier_confirmed}`} className="card mt-2 grid gap-1">
+              <input type="hidden" name="id" value={o.id} />
+              <b>{o.product_name} × {o.quantity}: {o.total} DH</b>
+              <div>{o.full_name} | <a href={`tel:${o.phone}`} dir="ltr">{o.phone}</a></div><div>{o.city}، {o.address}</div>
+              <select name="status" defaultValue={o.status} className="field">{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+              <label><input type="checkbox" name="ok" defaultChecked={o.supplier_confirmed} /> المورد أكد العمولة</label>
+              <Submit>حفظ</Submit>
+            </form>
+          ))}
+        </>
+      )}
+      {tab === "add" && <form key={t} action={saveProduct} className="grid gap-2"><Fields /><Submit>إضافة المنتج</Submit></form>}
+      {tab === "products" && (await rows("store_products")).map((p) => (
+        <details key={p.id} className="card mt-2">
+          <summary>{p.image_url && <img src={p.image_url} alt="" className="ml-2 inline h-10 w-10 rounded object-cover" />}{p.name}: {p.price} DH ✏️</summary>
+          <form action={saveProduct} className="mt-2 grid gap-2"><input type="hidden" name="id" value={p.id} /><Fields p={p} /><Submit>حفظ التعديل</Submit></form>
+          <form action={removeProduct} className="mt-2"><input type="hidden" name="id" value={p.id} /><Submit className="chip" ask="واش متأكد بغيتي تمسح المنتج؟">🗑️ حذف</Submit></form>
+        </details>
       ))}
-      <h2 className="mt-6 font-bold">رسائل الزبائن</h2>
-      {(await db.from("messages").select("*").order("id", { ascending: false })).data?.map((m) => <div key={m.id} className="card mt-2"><b>{m.subject}</b><p>{m.body}</p>{m.name} | <a href={`mailto:${m.email}`}>{m.email}</a></div>)}
-      <h2 className="mt-6 font-bold">الموردون</h2>
-      {suppliers?.map((x) => <p key={x.id}>{x.name}</p>)}
-      <h2 className="mt-6 font-bold">الزبائن</h2>
-      {customers.map((o) => <p key={o.phone}>{o.full_name} | <a href={`tel:${o.phone}`}>{o.phone}</a> | {o.city}</p>)}
+      {tab === "customers" && customers.map((o) => <p key={o.phone} className="card mt-2">{o.full_name} | <a href={`tel:${o.phone}`}>{o.phone}</a> | {o.city}</p>)}
+      {tab === "suppliers" && (await rows("suppliers")).map((x) => <p key={x.id} className="card mt-2">{x.name}</p>)}
+      {tab === "messages" && (await rows("messages")).map((x) => <div key={x.id} className="card mt-2"><b>{x.subject}</b><p>{x.body}</p>{x.name} | <a href={`mailto:${x.email}`}>{x.email}</a></div>)}
     </div>
   );
 }
