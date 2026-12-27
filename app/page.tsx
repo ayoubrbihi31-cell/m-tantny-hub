@@ -17,10 +17,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       <nav className="grid grid-cols-3 gap-2 sm:grid-cols-7">
         {Object.entries(CATS).map(([k, v]) => <Link key={k} href={`/products?c=${k}`} className="cat">{k === "toy" ? <span className="toy">🧸</span> : <img src={`/${k}.jpg`} alt="" />}<b>{v} ←</b></Link>)}
       </nav>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <Link href="/offers" className="banner">🎁 عروض خيالية<small>خصم حتى 50%، شوف العروض ←</small></Link>
-        <Link href="/products?sort=low" className="banner">🏆 أحسن الأثمنة<small>رتب من الأقل ←</small></Link>
-        <a href={`https://wa.me/${set.whatsapp}`} className="banner">🛵 التوصيل مجاني<small>لكل أنحاء المغرب ←</small></a>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        <Link href="/offers" className="promo bg-[#e11d48]">🎁<b>العروض</b><small>شوف التخفيضات</small></Link>
+        <Link href="/products?sort=low" className="promo bg-[#2563eb]">🏷️<b>أحسن الأثمنة</b><small>من الأقل</small></Link>
+        <a href={`https://wa.me/${set.whatsapp}`} className="promo bg-[#15803d]">🛵<b>التوصيل مجاني</b><small>لكل المغرب</small></a>
       </div>
       {data.length > 4 && data.some((p) => p.old_price > p.price) && <><h2 className="title">🔥 العروض المميزة</h2><div className="grid2">{data.filter((p) => p.old_price > p.price).map((p) => <Card key={p.id} p={p} />)}</div></>}
       <h2 className="title">⭐ أحدث المنتجات</h2>

@@ -81,3 +81,16 @@ progress { height: 0.5rem; accent-color: #f59e0b; }
 
 section[id], h2[id] { scroll-margin-top: 11rem; }
 .wa-float { position: fixed; left: 14px; bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); z-index: 30; width: 3.4rem; height: 3.4rem; border-radius: 99px; background: #25d366; display: grid; place-items: center; box-shadow: 0 4px 12px #0005; }
+
+/* شريط علوي مضغوط */
+.topbar .wrap { padding: 0.35rem 0.6rem; }
+.topbar p { margin: 0 0 0.2rem; font-size: 0.68rem; }
+.topbar .mt-2 { margin-top: 0.3rem; }
+.topbar .text-2xl { font-size: 1.25rem; }
+.topbar .field { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+.topbar .btn { padding: 0.25rem 0.8rem; }
+.topbar .strip { padding: 0.35rem 0 0; justify-content: space-between; gap: 0.5rem; font-size: 0.75rem; }
+.promo { display: flex; flex-direction: column; align-items: center; text-align: center; color: #fff; border-radius: 14px; padding: 0.7rem 0.3rem; font-size: 1.4rem; }
+.promo b { font-size: 0.8rem; }
+.promo small { font-size: 0.65rem; opacity: 0.9; }
+section[id], h2[id] { scroll-margin-top: 8rem; }

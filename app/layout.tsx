@@ -30,7 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <nav className="bottombar" style={{ gridTemplateColumns: "none", gridAutoFlow: "column", gridAutoColumns: "1fr" }}>
           <AdminLink />
           <Link href="/">🏠<span>الرئيسية</span></Link><Link href="/products">🛍️<span>المنتجات</span></Link>
-          <a href={`https://wa.me/${set.whatsapp}`}>💬<span>واتساب</span></a><Link href="/cart">🛒<span>السلة</span></Link><Link href="/offers">🔥<span>العروض</span></Link>
+<Link href="/cart">🛒<span>السلة</span></Link><Link href="/offers">🔥<span>العروض</span></Link>
         </nav></StoreOnly>
       </body>
     </html>
