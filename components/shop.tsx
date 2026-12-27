@@ -96,7 +96,7 @@ export function Buy({ p }: { p: P }) {
   return (
     <div className="mt-auto grid gap-1">
       <button className="chip text-sm" onClick={add}>{added ? "✓ تزاد للسلة" : "🛒 أضف للسلة"}</button>
-      <button className="btn text-sm" onClick={() => { if (!read("cart").some((i) => i.id === p.id)) add(); window.location.href = "/cart"; }}>شراء الآن</button>
+      <button className="btn buy text-sm" onClick={() => { if (!read("cart").some((i) => i.id === p.id)) add(); window.location.href = "/cart"; }}>اشتري الآن</button>
     </div>
   );
 }

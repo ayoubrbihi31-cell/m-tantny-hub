@@ -94,3 +94,10 @@ section[id], h2[id] { scroll-margin-top: 11rem; }
 .promo b { font-size: 0.8rem; }
 .promo small { font-size: 0.65rem; opacity: 0.9; }
 section[id], h2[id] { scroll-margin-top: 8rem; }
+
+/* لمعان ونبض على زر الشراء */
+.buy { position: relative; overflow: hidden; animation: buy-pulse 1.8s ease-in-out infinite; }
+.buy::after { content: ""; position: absolute; top: 0; bottom: 0; width: 35%; left: -50%; background: linear-gradient(100deg, transparent, #ffffffd0, transparent); transform: skewX(-20deg); animation: buy-shine 3s ease-in-out infinite; }
+@keyframes buy-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes buy-shine { 0% { left: -50%; } 45%, 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .buy, .buy::after { animation: none; } }
