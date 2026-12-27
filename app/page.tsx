@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { CATS } from "@/lib/store";
+import { CATS, PHONE } from "@/lib/store";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ c?: string; q?: string }> }) {
   const { c, q } = await searchParams;
@@ -14,13 +14,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   return (
     <div className="wrap">
       <section className="hero">
-        <img src="/hero.jpg" alt="دراجة كهربائية وسكوتر ودراجة نارية" />
-        <div className="p-4"><h1 className="text-4xl font-black italic" dir="ltr">M-TAN<span className="green">TNY</span></h1>
-          <p className="font-bold">اختيارك الأمثل للتسوق الذكي!</p>
-          <ul className="my-2 text-sm"><li>✅ منتجات عالية الجودة</li><li>✅ أسعار منافسة</li><li>✅ توصيل سريع وآمن</li></ul>
-          <a href="#products" className="btn inline-block">🛒 تسوق الآن</a></div>
+        <img src="/hero2.jpg" alt="دراجة كهربائية وسكوتر ودراجة نارية" />
+        <div className="p-4">
+          <h1 className="text-2xl font-black">اختيارك الأمثل <span className="green">للتسوق الذكي</span></h1>
+          <p className="mt-1 text-sm opacity-80">دراجات وسكوترات وسيارات أطفال، والدفع عند الاستلام.</p>
+          <div className="mt-3 flex gap-2"><Link href="/#products" className="btn">🛒 تسوق الآن</Link><a href={`https://wa.me/${PHONE}`} className="chip">اطلب عبر واتساب</a></div>
+        </div>
       </section>
-      <div className="strip"><span>🏅 منتجات أصلية</span><span>🎁 عروض مميزة</span><span>🎧 دعم على مدار الساعة</span><span>🚚 توصيل لجميع المدن</span><span>🛡️ الدفع عند الاستلام</span></div>
+      <div className="mt-3 grid grid-cols-2 gap-2 text-center text-xs font-bold sm:grid-cols-4">
+        {["🚚 توصيل لجميع المدن", "💵 الدفع عند الاستلام", "🎧 دعم عبر واتساب", "🎁 عروض مميزة"].map((t) => <div key={t} className="card">{t}</div>)}
+      </div>
       <h2 className="title">أقسام المتجر</h2>
       <nav className="grid grid-cols-3 gap-2 sm:grid-cols-7">
         {Object.entries(CATS).map(([k, v]) => (
@@ -30,9 +33,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         ))}
       </nav>
       <div id="offers" className="mt-3 grid gap-2 sm:grid-cols-3">
-        <div className="banner">🛵 التوصيل مجاني<small>لكل أنحاء المغرب</small></div>
-        <div className="banner">🏆 الأكثر مبيعاً<small>جودة عالية، ثقة أكبر</small></div>
-        <div className="banner">🎁 عروض خيالية، خصم حتى 50%<small>لا تفوت الفرصة!</small></div>
+        {[["🛵 التوصيل مجاني", "لكل أنحاء المغرب"], ["🏆 الأكثر مبيعاً", "اسأل عن المنتجات المطلوبة"], ["🎁 عروض خيالية، خصم حتى 50%", "اضغط لمعرفة العروض"]].map(([t, d]) => (
+          <a key={t} className="banner" href={`https://wa.me/${PHONE}?text=${encodeURIComponent("السلام، بغيت نعرف على: " + t)}`}>{t}<small>{d} ←</small></a>
+        ))}
       </div>
       <h2 className="title" id="products">{c && CATS[c] ? CATS[c] : "أحدث المنتجات"}</h2>
       <form className="flex gap-2"><input name="q" defaultValue={q} placeholder="ابحث عن منتج..." className="field" /><button className="btn">بحث</button></form>
@@ -45,7 +48,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           </Link>
         ))}
       </div>
-      {!data?.length && <p className="mt-4">لا توجد منتجات هنا بعد.</p>}
+      {!data?.length && (
+        <div className="card mt-4 text-center"><p>المنتجات ديال هاد القسم غادي تتزاد قريباً.</p>
+          <a className="btn mt-3 inline-block" href={`https://wa.me/${PHONE}?text=${encodeURIComponent("السلام، بغيت نسول على " + (c && CATS[c] ? CATS[c] : "المنتجات"))}`}>سولنا فواتساب</a></div>
+      )}
     </div>
   );
 }

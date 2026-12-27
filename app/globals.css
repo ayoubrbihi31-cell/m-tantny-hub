@@ -37,3 +37,10 @@ main input, main select, main textarea { color: #111; background: #fff; }
 .cat b { display: block; padding: 0.3rem; }
 .banner { border: 1px solid #6cf000; border-radius: 10px; padding: 0.8rem; color: #6cf000; font-weight: 900; background: linear-gradient(100deg, #000, #163d00); }
 .banner small { display: block; color: #fff; }
+.topbar { position: sticky; top: 0; z-index: 20; background: #050805ee; border-bottom: 1px solid #2b4d17; }
+.bottombar { position: fixed; bottom: 0; inset-inline: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr); background: #0e150e; border-top: 1px solid #6cf000; padding-bottom: env(safe-area-inset-bottom, 0px); text-align: center; }
+.bottombar a { padding: 0.35rem 0; font-size: 1.1rem; }
+.bottombar span { display: block; font-size: 0.65rem; font-weight: 700; }
+.cat, .btn, .chip, .banner { display: inline-block; transition: transform 0.1s; }
+.cat, .banner { display: block; }
+.cat:active, .btn:active, .chip:active, .banner:active, .bottombar a:active { transform: scale(0.95); }
