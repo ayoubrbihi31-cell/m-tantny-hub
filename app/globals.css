@@ -71,4 +71,4 @@ progress { height: 0.5rem; accent-color: #f59e0b; }
   .admin > nav a { color: #fff; background: transparent; border: 0; }
   .admin > nav a.btn { background: #6cf000; color: #000; }
   .admin > :not(header):not(nav) { grid-column: 2; }
-}
+}.admin > nav { flex-wrap: wrap; }
