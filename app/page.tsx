@@ -20,7 +20,7 @@ export default async function Home() {
         <Link href="/products?sort=low" className="banner">🏆 أحسن الأثمنة<small>رتب من الأقل ←</small></Link>
         <a href={`https://wa.me/${set.whatsapp}`} className="banner">🛵 التوصيل مجاني<small>لكل أنحاء المغرب ←</small></a>
       </div>
-      {data.some((p) => p.old_price > p.price) && <><h2 className="title">🔥 العروض المميزة</h2><div className="grid2">{data.filter((p) => p.old_price > p.price).map((p) => <Card key={p.id} p={p} />)}</div></>}
+      {data.length > 4 && data.some((p) => p.old_price > p.price) && <><h2 className="title">🔥 العروض المميزة</h2><div className="grid2">{data.filter((p) => p.old_price > p.price).map((p) => <Card key={p.id} p={p} />)}</div></>}
       <h2 className="title">⭐ أحدث المنتجات</h2>
       <div className="grid2">{data.map((p) => <Card key={p.id} p={p} />)}</div>
       <Link href="/products" className="chip mt-3 inline-block">عرض الكل ←</Link>
