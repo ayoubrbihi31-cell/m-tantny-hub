@@ -4,16 +4,18 @@ import "./globals.css";
 import { AdminLink } from "@/components/admin-link";
 import { StoreOnly } from "@/components/chrome";
 import { Count } from "@/components/shop";
-import { PHONE, EMAIL } from "@/lib/store";
+import { getSettings } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "M-TANTNY", description: "دراجات وسكوترات وسيارات وألعاب أطفال في المغرب." };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const set = await getSettings();
   return (
     <html lang="ar" dir="rtl">
       <body className="min-h-screen antialiased">
         <StoreOnly><header className="topbar">
           <div className="wrap">
+            {set.announcement && <p className="text-center text-xs font-bold green">{set.announcement}</p>}
             <div className="flex justify-between text-xs font-bold"><Link href="/favorites">🤍 المفضلة <Count k="fav" /></Link><Link href="/cart">🛒 السلة <Count k="cart" /></Link><Link href="/contact">🎧 المساعدة</Link></div>
             <div className="mt-2 flex items-center gap-3">
               <Link href="/" dir="ltr" className="text-2xl font-black italic">M-TAN<span className="green">TNY</span></Link>
@@ -23,11 +25,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header></StoreOnly>
         <main>{children}</main>
-        <StoreOnly><footer id="about" className="wrap pb-20 text-sm"><p id="contact">M-TANTNY متجر مغربي للدراجات والسكوترات وسيارات وألعاب الأطفال.</p><a href={`tel:+${PHONE}`} dir="ltr">+{PHONE}</a> | <a href={`mailto:${EMAIL}`}>{EMAIL}</a></footer>
+        <StoreOnly><footer id="about" className="wrap pb-20 text-sm"><p id="contact">{set.footer}</p><p className="flex gap-3">{(["facebook", "instagram", "tiktok"] as const).filter((k) => set[k]?.startsWith("https://")).map((k) => <a key={k} href={set[k]} className="underline">{k}</a>)}</p><a href={`tel:+${set.phone}`} dir="ltr">+{set.phone}</a> | <a href={`mailto:${set.email}`}>{set.email}</a></footer>
         <nav className="bottombar" style={{ gridTemplateColumns: "none", gridAutoFlow: "column", gridAutoColumns: "1fr" }}>
           <AdminLink />
           <Link href="/">🏠<span>الرئيسية</span></Link><Link href="/products">🛍️<span>المنتجات</span></Link>
-          <a href={`https://wa.me/${PHONE}`}>💬<span>واتساب</span></a><Link href="/cart">🛒<span>السلة</span></Link><Link href="/offers">🔥<span>العروض</span></Link>
+          <a href={`https://wa.me/${set.whatsapp}`}>💬<span>واتساب</span></a><Link href="/cart">🛒<span>السلة</span></Link><Link href="/offers">🔥<span>العروض</span></Link>
         </nav></StoreOnly>
       </body>
     </html>

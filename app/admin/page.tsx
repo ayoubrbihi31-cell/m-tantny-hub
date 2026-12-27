@@ -4,10 +4,12 @@ import { signOut } from "@/app/actions";
 import { CATS } from "@/lib/store";
 import { ImageInput } from "@/components/image-input";
 import { Submit } from "@/components/submit";
-import { admin, saveProduct, removeProduct, saveOrder, saveReview } from "./actions";
+import { admin, saveProduct, removeProduct, saveOrder, saveReview, saveSettings } from "./actions";
+import { getSettings } from "@/lib/settings";
+import { GROUPS } from "@/lib/settings-fields";
 
 const STATUS = { new: "جديد", confirmed: "مؤكد", delivered: "تم التوصيل", cancelled: "ملغى" };
-const TABS = { home: "📊 الإحصائيات", orders: "📦 الطلبات", products: "🛍️ المنتجات", add: "➕ إضافة", customers: "👥 الزبائن", suppliers: "🚚 الموردون", messages: "✉️ الرسائل", reviews: "⭐ التقييمات" };
+const TABS = { home: "📊 الإحصائيات", orders: "📦 الطلبات", products: "🛍️ المنتجات", add: "➕ إضافة", customers: "👥 الزبائن", suppliers: "🚚 الموردون", messages: "✉️ الرسائل", reviews: "⭐ التقييمات", settings: "⚙️ الإعدادات" };
 
 function Fields({ p }: { p?: any }) {
   return (
@@ -27,8 +29,9 @@ function Fields({ p }: { p?: any }) {
   );
 }
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ tab?: string; m?: string; q?: string; t?: string }> }) {
-  const { tab = "home", m, q = "", t } = await searchParams;
+export default async function Admin({ searchParams }: { searchParams: Promise<{ s?: string; tab?: string; m?: string; q?: string; t?: string }> }) {
+  const { tab = "home", m, q = "", t, s } = await searchParams;
+  const settings = tab === "settings" ? await getSettings() : {};
   const db = await admin();
   const orders = (await db.from("store_orders").select("*").order("created_at", { ascending: false })).data ?? [];
   const live = orders.filter((o) => o.status !== "cancelled");
@@ -43,11 +46,37 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <header className="flex items-center justify-between"><h1 className="text-xl font-black">لوحة إدارة M-TANTNY</h1><span className="flex gap-1"><Link href="/" className="chip text-sm">شوف المتجر</Link><form action={signOut}><button className="chip text-sm">خروج</button></form></span></header>
       <nav className="strip">{Object.entries(TABS).map(([k, v]) => <Link key={k} href={`/admin?tab=${k}`} className={tab === k ? "btn" : "chip"}>{v}</Link>)}</nav>
       {m && <p className="card mb-2 font-bold">{m === "ok" ? "✅ تم الحفظ بنجاح" : "❌ وقع خطأ، ما تحفظش كلشي. تأكد وعاود."}</p>}
-      {tab === "home" && (
-        <div className="grid grid-cols-2 gap-2">
-          {[["طلبات جديدة", orders.filter((o) => o.status === "new").length], ["كل الطلبات", orders.length], ["تم توصيلها", delivered.length], ["ملغاة", orders.length - live.length], ["مبيعات موصلة", `${sum(delivered, "total")} DH`], ["عمولة مستحقة", `${sum(orders.filter(earned), "commission")} DH`], ["عمولة متوقعة", `${sum(live.filter((o) => !earned(o)), "commission")} DH`]].map(([a, b]) => <div key={a} className="card">{a}<b className="green block text-xl">{b}</b></div>)}
-        </div>
-      )}
+      {tab === "home" && await (async () => {
+        const products = await rows("store_products");
+        const days = [...Array(14)].map((_, i) => new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10));
+        const perDay = days.map((d) => sum(live.filter((o) => o.created_at.startsWith(d)), "total"));
+        const top = Object.entries(live.reduce((a: Record<string, number>, o) => ({ ...a, [o.product_name]: (a[o.product_name] ?? 0) + o.quantity }), {} as Record<string, number>)).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const todo = [[orders.filter((o) => o.status === "new").length, "طلبات جديدة كتسنى التأكيد", "orders"], [(await rows("reviews")).filter((r) => !r.approved).length, "تقييمات كتسنى المراجعة", "reviews"], [(await rows("messages")).length, "رسائل الزبائن", "messages"]] as const;
+        return (
+          <div className="grid gap-3">
+            <Link href="/admin?tab=add" className="btn">➕ إضافة منتج جديد</Link>
+            <div className="grid grid-cols-2 gap-2">
+              {[["قيمة طلبات اليوم", `${perDay[13]} DH`], ["المنتجات", products.length], ["كل الطلبات", orders.length], ["ملغاة", orders.length - live.length], ["مبيعات موصلة", `${sum(delivered, "total")} DH`], ["عمولة مستحقة", `${sum(orders.filter(earned), "commission")} DH`], ["عمولة متوقعة", `${sum(live.filter((o) => !earned(o)), "commission")} DH`], ["الزبائن", customers.length]].map(([a, b]) => <div key={a} className="card">{a}<b className="green block text-xl">{b}</b></div>)}
+            </div>
+            {todo.map(([n, label, to]) => <Link key={to} href={`/admin?tab=${to}`} className="card flex justify-between"><span>{label}</span><b className="green">{n} ←</b></Link>)}
+            <div className="card">قيمة الطلبات فآخر 14 يوم
+              <div className="mt-2 flex h-32 items-end gap-1" dir="ltr">{perDay.map((v, i) => <div key={days[i]} title={`${days[i]}: ${v} DH`} className="flex-1 rounded-t bg-[#4caf17]" style={{ height: `${Math.max(2, (v / Math.max(1, ...perDay)) * 100)}%` }} />)}</div>
+            </div>
+            <div className="card">المنتجات الأكثر طلباً{top.length ? top.map(([n, c]) => <p key={n} className="flex justify-between"><span>{n}</span><b>{c}</b></p>) : <p>مازال ما كاين طلبات.</p>}</div>
+          </div>
+        );
+      })()}
+      {tab === "settings" && (!s || !GROUPS[s] ? (
+        <div className="grid gap-2">{Object.entries(GROUPS).map(([k, g]) => <Link key={k} href={`/admin?tab=settings&s=${k}`} className="card flex justify-between"><b>{g.title}</b><span>←</span></Link>)}</div>
+      ) : (
+        <form action={saveSettings} key={s} className="grid gap-2">
+          <Link href="/admin?tab=settings" className="chip">→ رجوع للإعدادات</Link>
+          <h2 className="font-black">{GROUPS[s].title}</h2>
+          <input type="hidden" name="group" value={s} />
+          {GROUPS[s].fields.map(([k, label]) => <label key={k}>{label}<textarea name={k} defaultValue={settings[k]} rows={s === "about" ? 3 : 1} maxLength={2000} className="field" /></label>)}
+          <Submit>حفظ</Submit>
+        </form>
+      ))}
       {tab === "orders" && (
         <>
           <form className="flex gap-2"><input type="hidden" name="tab" value="orders" /><input name="q" defaultValue={q} placeholder="الاسم أو الهاتف" className="field" /><button className="btn">بحث</button></form>

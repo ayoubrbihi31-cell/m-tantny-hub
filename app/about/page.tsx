@@ -1,17 +1,12 @@
 import Link from "next/link";
+import { getSettings } from "@/lib/settings";
+import { GROUPS } from "@/lib/settings-fields";
 
-const S = [
-  ["من نحن؟", "M-TANTNY متجر إلكتروني مغربي للدراجات والسكوترات وسيارات وألعاب الأطفال."],
-  ["رؤيتنا", "نكونو عنوان موثوق للتسوق فوسائل التنقل والترفيه فالمغرب."],
-  ["رسالتنا", "نسهلو الطلب من الهاتف، بمعلومات واضحة على كل منتج."],
-  ["أهدافنا", "نوسعو التشكيلة ونحسنو الخدمة مع كل طلب."],
-  ["لماذا تختار متجرنا؟", "طلب بسيط، دفع عند الاستلام، وتواصل مباشر عبر الهاتف وواتساب."],
-  ["التزامنا بخدمة الزبائن", "كنتصلو بيك لتأكيد تفاصيل الطلب قبل الشحن."],
-];
-export default function About() {
+export default async function About() {
+  const s = await getSettings();
   return (
     <div className="wrap">
-      {S.map(([t, d]) => <section key={t}><h2 className="title">{t}</h2><p>{d}</p></section>)}
+      {GROUPS.about.fields.map(([k, t]) => <section key={k}><h2 className="title">{t}</h2><p className="card whitespace-pre-line">{s[k]}</p></section>)}
       <Link className="btn mt-4" href="/contact">اتصل بنا</Link>
     </div>
   );

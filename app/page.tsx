@@ -1,9 +1,11 @@
+import { getSettings } from "@/lib/settings";
 import Link from "next/link";
 import { getProducts } from "@/lib/products";
-import { CATS, PHONE } from "@/lib/store";
+import { CATS } from "@/lib/store";
 import { Card, Slider } from "@/components/shop";
 
 export default async function Home() {
+  const set = await getSettings();
   const data = (await getProducts()).slice(0, 8);
   return (
     <div className="wrap">
@@ -16,7 +18,7 @@ export default async function Home() {
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         <Link href="/offers" className="banner">🎁 عروض خيالية<small>خصم حتى 50%، شوف العروض ←</small></Link>
         <Link href="/products?sort=low" className="banner">🏆 أحسن الأثمنة<small>رتب من الأقل ←</small></Link>
-        <a href={`https://wa.me/${PHONE}`} className="banner">🛵 التوصيل مجاني<small>لكل أنحاء المغرب ←</small></a>
+        <a href={`https://wa.me/${set.whatsapp}`} className="banner">🛵 التوصيل مجاني<small>لكل أنحاء المغرب ←</small></a>
       </div>
       {data.some((p) => p.old_price > p.price) && <><h2 className="title">🔥 العروض المميزة</h2><div className="grid2">{data.filter((p) => p.old_price > p.price).map((p) => <Card key={p.id} p={p} />)}</div></>}
       <h2 className="title">⭐ أحدث المنتجات</h2>

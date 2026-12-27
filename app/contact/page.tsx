@@ -1,6 +1,6 @@
+import { getSettings } from "@/lib/settings";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { PHONE, EMAIL } from "@/lib/store";
 
 async function send(f: FormData) {
   "use server";
@@ -10,12 +10,13 @@ async function send(f: FormData) {
 }
 export default async function Contact({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
   const { s } = await searchParams;
+  const set = await getSettings();
   return (
     <div className="wrap grid max-w-xl gap-2">
       <h1 className="title">اتصل بنا</h1>
-      <a className="btn" href={`https://wa.me/${PHONE}`}>💬 واتساب</a>
-      <a className="chip text-center" href={`tel:+${PHONE}`}>📞 +{PHONE}</a>
-      <a className="chip text-center" href={`mailto:${EMAIL}`}>✉️ {EMAIL}</a>
+      <a className="btn" href={`https://wa.me/${set.whatsapp}`}>💬 واتساب</a>
+      <a className="chip text-center" href={`tel:+${set.phone}`}>📞 +{set.phone}</a>
+      <a className="chip text-center" href={`mailto:${set.email}`}>✉️ {set.email}</a>
       {s === "ok" && <p className="card">وصلتنا رسالتك، شكراً. غادي نجاوبوك.</p>}
       {s === "error" && <p className="card">ما تصيفطاتش الرسالة. عاود أو راسلنا فواتساب.</p>}
       <form action={send} className="mt-3 grid gap-2">

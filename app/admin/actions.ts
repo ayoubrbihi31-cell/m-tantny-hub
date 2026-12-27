@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { GROUPS } from "@/lib/settings-fields";
 
 export async function admin() {
   const db = await createClient();
@@ -44,4 +45,11 @@ export async function saveReview(f: FormData) {
   const id = Number(f.get("id"));
   const res = f.get("do") === "delete" ? await db.from("reviews").delete().eq("id", id) : await db.from("reviews").update({ approved: f.get("do") === "show", reply: text(f, "reply") || null }).eq("id", id);
   done("reviews", !res.error);
+}
+export async function saveSettings(f: FormData) {
+  const db = await admin();
+  const g = text(f, "group");
+  const rows = (GROUPS[g]?.fields ?? []).map(([key]) => ({ key, value: text(f, key) }));
+  const { error } = await db.from("settings").upsert(rows);
+  redirect(`/admin?tab=settings&s=${g}&m=${error ? "error" : "ok"}`);
 }
