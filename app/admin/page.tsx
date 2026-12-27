@@ -20,7 +20,7 @@ function Fields({ p }: { p?: any }) {
       <label>الثمن قبل التخفيض (اختياري)<input name="old_price" type="number" min="0" defaultValue={p?.old_price ?? ""} className="field" /></label>
       <label>عمولتك<input name="commission" type="number" min="0" required={!p} placeholder={p ? "خليها خاوية إلا ما تبدلات" : ""} className="field" /></label>
       <input name="supplier" placeholder="المورد (اختياري)" className="field" />
-      <label>صورة من الهاتف<ImageInput /></label>
+      <label>الصور (حتى لـ6، اللولة هي الرئيسية، واختيار صور جديدة كيبدل القديمة)<ImageInput /></label>
       <input name="image_url" type="url" placeholder="أو رابط صورة" className="field" />
       <input name="options" placeholder="الألوان والأحجام" defaultValue={p?.options ?? ""} className="field" />
       <textarea name="description" placeholder="الوصف" defaultValue={p?.description ?? ""} className="field" />

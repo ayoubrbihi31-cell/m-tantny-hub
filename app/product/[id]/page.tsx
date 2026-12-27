@@ -2,6 +2,7 @@ import { getSettings } from "@/lib/settings";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Reviews } from "@/components/reviews";
+import { Gallery } from "@/components/gallery";
 import { Buy } from "@/components/shop";
 
 export default async function Product({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ r?: string }> }) {
@@ -12,7 +13,7 @@ export default async function Product({ params, searchParams }: { params: Promis
   if (!p) notFound();
   return (
     <div className="wrap max-w-xl">
-      {p.image_url && <img src={p.image_url} alt={p.name} className="w-full rounded-xl bg-white" />}
+      {p.image_url && <Gallery images={p.images?.length ? p.images : [p.image_url]} name={p.name} />}
       <h1 className="mt-3 text-2xl font-black">{p.name}</h1>
       <div className="text-xl">{p.price} درهم {p.old_price > p.price && <s className="text-base opacity-60">{p.old_price}</s>}</div>
       <p className="my-2 whitespace-pre-line">{p.description}</p>

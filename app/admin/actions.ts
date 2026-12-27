@@ -15,15 +15,16 @@ export async function saveProduct(f: FormData) {
   const db = await admin();
   const id = Number(f.get("id")) || 0;
   let image = text(f, "image_url");
-  const file = f.get("file") as File | null;
-  if (file && file.size) {
+  const images: string[] = [];
+  for (const file of (f.getAll("file") as File[]).filter((x) => x.size).slice(0, 6)) {
     const path = `${crypto.randomUUID()}.${file.type.split("/")[1] || "jpg"}`;
     const up = await db.storage.from("products").upload(path, file, { contentType: file.type });
     if (up.error) done("products", false);
-    image = db.storage.from("products").getPublicUrl(path).data.publicUrl;
+    images.push(db.storage.from("products").getPublicUrl(path).data.publicUrl);
   }
+  if (images.length) image = images[0];
   const row = { name: text(f, "name"), category: text(f, "category"), price: Number(f.get("price")), old_price: Number(f.get("old_price")) || null,
-    description: text(f, "description"), specs: text(f, "specs"), options: text(f, "options"), ...(image && { image_url: image }) };
+    description: text(f, "description"), specs: text(f, "specs"), options: text(f, "options"), ...(image && { image_url: image, images: images.length ? images : [image] }) };
   const res = id ? await db.from("store_products").update(row).eq("id", id).select("id").single() : await db.from("store_products").insert(row).select("id").single();
   if (res.error) done("products", false);
   const extra: { product_id: number; commission?: number; supplier_id?: number } = { product_id: res.data!.id };
