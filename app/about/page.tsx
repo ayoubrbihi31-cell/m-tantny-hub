@@ -1,16 +1,18 @@
-import { PHONE, EMAIL } from "@/lib/store";
+import Link from "next/link";
 
+const S = [
+  ["من نحن؟", "M-TANTNY متجر إلكتروني مغربي للدراجات والسكوترات وسيارات وألعاب الأطفال."],
+  ["رؤيتنا", "نكونو عنوان موثوق للتسوق فوسائل التنقل والترفيه فالمغرب."],
+  ["رسالتنا", "نسهلو الطلب من الهاتف، بمعلومات واضحة على كل منتج."],
+  ["أهدافنا", "نوسعو التشكيلة ونحسنو الخدمة مع كل طلب."],
+  ["لماذا تختار متجرنا؟", "طلب بسيط، دفع عند الاستلام، وتواصل مباشر عبر الهاتف وواتساب."],
+  ["التزامنا بخدمة الزبائن", "كنتصلو بيك لتأكيد تفاصيل الطلب قبل الشحن."],
+];
 export default function About() {
   return (
     <div className="wrap">
-      <h1 className="title">من نحن</h1>
-      <p>M-TANTNY متجر مغربي للدراجات والسكوترات وسيارات وألعاب الأطفال. تطلب من الموقع أو واتساب، وتخلص عند الاستلام.</p>
-      <h2 className="title">اتصل بنا</h2>
-      <div className="grid gap-2">
-        <a className="btn" href={`https://wa.me/${PHONE}`}>💬 واتساب</a>
-        <a className="chip text-center" href={`tel:+${PHONE}`}>📞 اتصل بنا</a>
-        <a className="chip text-center" href={`mailto:${EMAIL}`}>✉️ {EMAIL}</a>
-      </div>
+      {S.map(([t, d]) => <section key={t}><h2 className="title">{t}</h2><p>{d}</p></section>)}
+      <Link className="btn mt-4" href="/contact">اتصل بنا</Link>
     </div>
   );
 }

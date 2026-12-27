@@ -13,7 +13,7 @@ async function addProduct(f: FormData) {
   "use server";
   const db = await admin();
   const v = (k: string) => String(f.get(k) ?? "").trim();
-  const { data: p, error } = await db.from("store_products").insert({ name: v("name"), category: v("category"), price: Number(v("price")), image_url: v("image_url"), description: v("description"), options: v("options") }).select("id").single();
+  const { data: p, error } = await db.from("store_products").insert({ name: v("name"), category: v("category"), price: Number(v("price")), image_url: v("image_url"), description: v("description"), options: v("options"), specs: v("specs"), old_price: Number(v("old_price")) || null }).select("id").single();
   if (error) throw error;
   let supplier_id = null;
   if (v("supplier")) supplier_id = (await db.from("suppliers").upsert({ name: v("supplier") }, { onConflict: "name" }).select("id").single()).data?.id;
@@ -35,16 +35,17 @@ async function edit(f: FormData) {
   const db = await admin();
   const id = Number(f.get("id"));
   const image = String(f.get("image_url") ?? "").trim();
-  await db.from("store_products").update({ name: String(f.get("name")), price: Number(f.get("price")), ...(image && { image_url: image }) }).eq("id", id);
+  await db.from("store_products").update({ name: String(f.get("name")), price: Number(f.get("price")), ...(image && { image_url: image }), old_price: Number(f.get("old_price")) || null }).eq("id", id);
   if (f.get("commission")) await db.from("product_private").upsert({ product_id: id, commission: Number(f.get("commission")) });
   revalidatePath("/admin");
 }
 const STATUS = { new: "جديد", confirmed: "مؤكد", delivered: "تم التوصيل", cancelled: "ملغى" };
 
-export default async function Admin() {
+export default async function Admin({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const q = ((await searchParams).q ?? "").trim();
   const db = await admin();
   const { data: orders } = await db.from("store_orders").select("*").order("created_at", { ascending: false });
-  const { data: products } = await db.from("store_products").select("id,name,price").order("id");
+  const { data: products } = await db.from("store_products").select("id,name,price,old_price").order("id");
   const { data: suppliers } = await db.from("suppliers").select("*").order("name");
   const delivered = (orders ?? []).filter((o) => o.status === "delivered");
   const customers = [...new Map((orders ?? []).map((o) => [o.phone, o])).values()];
@@ -60,7 +61,9 @@ export default async function Admin() {
         <div className="card">الزبائن<b className="block">{customers.length}</b></div>
       </div>
       <h2 className="mt-4 font-bold">الطلبات</h2>
-      {orders?.map((o) => (
+      <form className="my-2 flex gap-2"><input name="q" defaultValue={q} placeholder="ابحث بالاسم أو الهاتف" className="field" /><button className="btn">بحث</button></form>
+      <a className="chip" href="/admin/export">تصدير الطلبات (CSV)</a>
+      {orders?.filter((o) => !q || o.full_name.includes(q) || o.phone.includes(q)).map((o) => (
         <form action={update} key={o.id} className="card mt-2">
           <input type="hidden" name="id" value={o.id} />
           <b>{o.product_name} × {o.quantity}: {o.total} درهم</b>
@@ -78,6 +81,8 @@ export default async function Admin() {
         <input name="commission" type="number" min="0" placeholder="عمولتك" required className="field" />
         <input name="supplier" placeholder="المورد" className="field" />
         <input name="image_url" type="url" placeholder="رابط الصورة" className="field" />
+        <input name="old_price" type="number" min="0" placeholder="الثمن قبل التخفيض (اختياري)" className="field" />
+        <textarea name="specs" placeholder="المواصفات" className="field" />
         <input name="options" placeholder="الألوان والأحجام" className="field" />
         <textarea name="description" placeholder="الوصف والمواصفات" className="field" />
         <button className="btn">إضافة</button>
@@ -89,6 +94,7 @@ export default async function Admin() {
             <input type="hidden" name="id" value={p.id} />
             <input name="name" defaultValue={p.name} required className="field" />
             <input name="price" type="number" min="0" defaultValue={p.price} required className="field" />
+            <input name="old_price" type="number" min="0" defaultValue={p.old_price ?? ""} placeholder="قبل التخفيض" className="field" />
             <input name="commission" type="number" min="0" placeholder="عمولة جديدة (اختياري)" className="field" />
             <input name="image_url" type="url" placeholder="رابط صورة جديد (اختياري)" className="field" />
             <button className="btn">حفظ</button>
@@ -96,6 +102,8 @@ export default async function Admin() {
           <form action={remove}><input type="hidden" name="id" value={p.id} /><button className="chip mt-2">حذف</button></form>
         </div>
       ))}
+      <h2 className="mt-6 font-bold">رسائل الزبائن</h2>
+      {(await db.from("messages").select("*").order("id", { ascending: false })).data?.map((m) => <div key={m.id} className="card mt-2"><b>{m.subject}</b><p>{m.body}</p>{m.name} | <a href={`mailto:${m.email}`}>{m.email}</a></div>)}
       <h2 className="mt-6 font-bold">الموردون</h2>
       {suppliers?.map((x) => <p key={x.id}>{x.name}</p>)}
       <h2 className="mt-6 font-bold">الزبائن</h2>
