@@ -5,6 +5,7 @@ import "./globals.css";
 import { AdminLink } from "@/components/admin-link";
 import { StoreOnly } from "@/components/chrome";
 import { getSettings } from "@/lib/settings";
+import { Chat } from "@/components/chat";
 
 export const metadata: Metadata = { title: "M-TANTNY", description: "دراجات وسكوترات وسيارات وألعاب أطفال في المغرب." };
 
@@ -21,7 +22,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <AdminLink />
           <Link href="/">🏠<span>الرئيسية</span></Link><Link href="/products">🛍️<span>المنتجات</span></Link>
 <Link href="/cart">🛒<span>السلة</span></Link><Link href="/offers">🔥<span>العروض</span></Link>
-        </nav></StoreOnly>
+        </nav><Chat /></StoreOnly>
       </body>
     </html>
   );
