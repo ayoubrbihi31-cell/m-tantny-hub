@@ -21,7 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/" dir="ltr" className="text-2xl font-black italic">M-TAN<span className="green">TNY</span></Link>
               <form action="/products" className="flex flex-1 gap-1"><input name="q" placeholder="ابحث عن منتج..." aria-label="بحث" className="field min-w-0" /><button className="btn" aria-label="بحث">🔍</button></form>
             </div>
-            <nav className="strip pb-0"><Link href="/">🏠 الرئيسية</Link><Link href="/products">المنتجات</Link><Link href="/offers">🔥 العروض</Link><Link href="/about">من نحن</Link><Link href="/contact">اتصل بنا</Link></nav>
+            <nav className="strip pb-0"><Link href="/">🏠 الرئيسية</Link><Link href="/products">المنتجات</Link><Link href="/offers">🔥 العروض</Link><Link href="/track">📦 تتبع طلبك</Link><Link href="/about">من نحن</Link><Link href="/contact">اتصل بنا</Link></nav>
           </div>
         </header></StoreOnly>
         <main>{children}</main>

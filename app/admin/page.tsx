@@ -8,7 +8,7 @@ import { admin, saveProduct, removeProduct, saveOrder, saveReview, saveSettings 
 import { getSettings } from "@/lib/settings";
 import { GROUPS } from "@/lib/settings-fields";
 
-const STATUS = { new: "جديد", confirmed: "مؤكد", delivered: "تم التوصيل", cancelled: "ملغى" };
+const STATUS = { new: "جديد", confirmed: "مؤكد", preparing: "كيتوجد", shipping: "خرج للتوصيل", delivered: "تم التوصيل", cancelled: "ملغى" };
 const TABS = { home: "📊 الإحصائيات", orders: "📦 الطلبات", products: "🛍️ المنتجات", add: "➕ إضافة", customers: "👥 الزبائن", suppliers: "🚚 الموردون", messages: "✉️ الرسائل", reviews: "⭐ التقييمات", settings: "⚙️ الإعدادات" };
 
 function Fields({ p }: { p?: any }) {

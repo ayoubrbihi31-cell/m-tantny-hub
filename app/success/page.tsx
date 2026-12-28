@@ -16,7 +16,7 @@ export default async function Success({ searchParams }: { searchParams: Promise<
         {o.items.map((i: any, n: number) => <p key={n}>{i.name} × {i.q}: {i.total} DH</p>)}
         <p className="font-black">المجموع: {o.total} DH</p><p>طريقة الدفع: الدفع عند الاستلام</p>
       </div>
-      <div className="mt-3 grid gap-2"><Link href="/" className="btn">العودة إلى الصفحة الرئيسية</Link><Link href="/products" className="chip">متابعة التسوق</Link>
+      <div className="mt-3 grid gap-2"><Link href="/" className="btn">العودة إلى الصفحة الرئيسية</Link><Link href="/products" className="chip">متابعة التسوق</Link><Link href="/track" className="chip">📦 تتبع طلبك</Link>
         <a className="chip" href={`https://wa.me/${set.whatsapp}?text=${encodeURIComponent("السلام، طلبي رقم " + o.number)}`}>التواصل عبر WhatsApp</a></div>
     </div>
   );
