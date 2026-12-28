@@ -54,3 +54,18 @@ export async function saveSettings(f: FormData) {
   const { error } = await db.from("settings").upsert(rows);
   redirect(`/admin?tab=settings&s=${g}&m=${error ? "error" : "ok"}`);
 }
+export async function saveArticle(f: FormData) {
+  const db = await admin();
+  const id = Number(f.get("id")) || 0;
+  if (f.get("do") === "delete") done("magazine", !(await db.from("magazine_posts").delete().eq("id", id)).error);
+  const row: Record<string, unknown> = { title: text(f, "title"), body: text(f, "body"), published: f.get("published") === "on" };
+  const file = f.get("file") as File | null;
+  if (file && file.size) {
+    const path = `${crypto.randomUUID()}.jpg`;
+    const up = await db.storage.from("products").upload(path, file, { contentType: file.type });
+    if (up.error) done("magazine", false);
+    row.image_url = db.storage.from("products").getPublicUrl(path).data.publicUrl;
+  }
+  const res = id ? await db.from("magazine_posts").update(row).eq("id", id) : await db.from("magazine_posts").insert(row);
+  done("magazine", !res.error);
+}

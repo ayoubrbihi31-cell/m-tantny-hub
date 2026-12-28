@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArticleForm } from "@/components/article-form";
 import { RememberOwner } from "@/components/admin-link";
 import { signOut } from "@/app/actions";
 import { CATS } from "@/lib/store";
@@ -9,7 +10,7 @@ import { getSettings } from "@/lib/settings";
 import { GROUPS } from "@/lib/settings-fields";
 
 const STATUS = { new: "جديد", confirmed: "مؤكد", preparing: "كيتوجد", shipping: "خرج للتوصيل", delivered: "تم التوصيل", cancelled: "ملغى" };
-const TABS = { home: "📊 الإحصائيات", orders: "📦 الطلبات", products: "🛍️ المنتجات", add: "➕ إضافة", customers: "👥 الزبائن", suppliers: "🚚 الموردون", messages: "✉️ الرسائل", reviews: "⭐ التقييمات", settings: "⚙️ الإعدادات" };
+const TABS = { home: "📊 الإحصائيات", orders: "📦 الطلبات", products: "🛍️ المنتجات", add: "➕ إضافة", customers: "👥 الزبائن", suppliers: "🚚 الموردون", messages: "✉️ الرسائل", reviews: "⭐ التقييمات", settings: "⚙️ الإعدادات", magazine: "📰 المجلة" };
 
 function Fields({ p }: { p?: any }) {
   return (
@@ -109,6 +110,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <button name="do" value="show" className="btn">نشر</button><button name="do" value="hide" className="chip">إخفاء</button><button name="do" value="delete" className="chip">حذف</button>
         </form>
       ))}
+      {tab === "magazine" && (
+        <>
+          <details className="card"><summary className="font-bold">➕ مقال جديد</summary><ArticleForm /></details>
+          {(await rows("magazine_posts")).map((a) => <details key={`${a.id}-${a.published}`} className="card mt-2"><summary>{a.title} {a.published ? "(منشور)" : "(مخفي)"} ✏️</summary><ArticleForm a={a} /></details>)}
+        </>
+      )}
       {tab === "customers" && customers.map((o) => <p key={o.phone} className="card mt-2">{o.full_name} | <a href={`tel:${o.phone}`}>{o.phone}</a> | {o.city}</p>)}
       {tab === "suppliers" && (await rows("suppliers")).map((x) => <p key={x.id} className="card mt-2">{x.name}</p>)}
       {tab === "messages" && (await rows("messages")).map((x) => <div key={x.id} className="card mt-2"><b>{x.subject}</b><p>{x.body}</p>{x.name} | <a href={`mailto:${x.email}`}>{x.email}</a></div>)}
