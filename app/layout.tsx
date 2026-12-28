@@ -1,3 +1,4 @@
+import { SearchBox } from "@/components/search-box";
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
@@ -19,7 +20,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="flex justify-between text-xs font-bold"><Link href="/favorites">🤍 المفضلة <Count k="fav" /></Link><Link href="/cart">🛒 السلة <Count k="cart" /></Link><Link href="/contact">🎧 المساعدة</Link></div>
             <div className="mt-2 flex items-center gap-3">
               <Link href="/" dir="ltr" className="text-2xl font-black italic">M-TAN<span className="green">TNY</span></Link>
-              <form action="/products" className="flex flex-1 gap-1"><input name="q" placeholder="ابحث عن منتج..." aria-label="بحث" className="field min-w-0" /><button className="btn" aria-label="بحث">🔍</button></form>
+              <SearchBox />
             </div>
             <nav className="strip pb-0"><Link href="/">🏠 الرئيسية</Link><Link href="/products">المنتجات</Link><Link href="/offers">🔥 العروض</Link><Link href="/track">📦 تتبع طلبك</Link><Link href="/about">من نحن</Link><Link href="/contact">اتصل بنا</Link></nav>
           </div>

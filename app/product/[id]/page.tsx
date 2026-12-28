@@ -1,3 +1,4 @@
+import { Related } from "@/components/related";
 import { getSettings } from "@/lib/settings";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +23,7 @@ export default async function Product({ params, searchParams }: { params: Promis
       {p.options && <p>الألوان والأحجام: {p.options}</p>}
       <div className="mt-4"><Buy p={p} /></div>
       <Reviews id={p.id} result={r} />
+      <Related id={p.id} category={p.category} price={p.price} />
     </div>
   );
 }
