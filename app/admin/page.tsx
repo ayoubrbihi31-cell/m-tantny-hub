@@ -8,6 +8,7 @@ import { Submit } from "@/components/submit";
 import { admin, saveProduct, removeProduct, saveOrder, saveReview, saveSettings } from "./actions";
 import { getSettings } from "@/lib/settings";
 import { GROUPS } from "@/lib/settings-fields";
+import { Notifications } from "@/components/notifications";
 
 const STATUS = { new: "جديد", confirmed: "مؤكد", preparing: "كيتوجد", shipping: "خرج للتوصيل", delivered: "تم التوصيل", cancelled: "ملغى" };
 const TABS = { home: "📊 الإحصائيات", orders: "📦 الطلبات", products: "🛍️ المنتجات", add: "➕ إضافة", customers: "👥 الزبائن", suppliers: "🚚 الموردون", messages: "✉️ الرسائل", reviews: "⭐ التقييمات", settings: "⚙️ الإعدادات", magazine: "📰 المجلة" };
@@ -45,6 +46,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     <div className="wrap admin pb-10">
       <RememberOwner />
       <header className="flex items-center justify-between"><h1 className="text-xl font-black">لوحة إدارة M-TANTNY</h1><span className="flex gap-1"><Link href="/" className="chip text-sm">شوف المتجر</Link><form action={signOut}><button className="chip text-sm">خروج</button></form></span></header>
+      <Notifications />
       <nav className="strip">{Object.entries(TABS).map(([k, v]) => <Link key={k} href={`/admin?tab=${k}`} className={tab === k ? "btn" : "chip"}>{v}</Link>)}</nav>
       {m && <p className="card mb-2 font-bold">{m === "ok" ? "✅ تم الحفظ بنجاح" : "❌ وقع خطأ، ما تحفظش كلشي. تأكد وعاود."}</p>}
       {tab === "home" && await (async () => {
